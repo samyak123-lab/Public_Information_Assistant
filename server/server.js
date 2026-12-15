@@ -1,9 +1,13 @@
 import express from "express";
+import path from "path";
+import { fileURLToPath } from "url";
 import { config } from "./config.js";
 import { KnowledgeBase } from "./knowledge.js";
 import { PublicInfoChatbot } from "./chatbot.js";
 
 const LANGUAGES = ["English", "Kannada", "Hindi", "Tamil", "Telugu", "Malayalam", "Marathi"];
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const clientDist = path.resolve(__dirname, "..", "client", "dist");
 
 const kb = new KnowledgeBase(config.knowledgeDir);
 let bot;
@@ -30,6 +34,11 @@ app.post("/api/reset", (req, res) => {
 });
 
 app.get("/api/health", (req, res) => res.json({ status: "running", chunks: kb.chunks.length }));
+
+app.use(express.static(clientDist));
+app.get("*", (req, res) => {
+  res.sendFile(path.join(clientDist, "index.html"));
+});
 
 app.listen(config.port, () =>
   console.log(`Server running on http://localhost:${config.port} (${kb.chunks.length} knowledge chunks loaded)`)
